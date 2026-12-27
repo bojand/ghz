@@ -372,3 +372,17 @@ func TestMetadata_getMetadataForCall(t *testing.T) {
 		assert.NotSame(t, mdp.preseed, md1)
 	})
 }
+
+func TestDynamicMessageProviderDefaultCount(t *testing.T) {
+	mtd, err := protodesc.GetMethodDescFromProto("helloworld.Greeter.SayHelloCS", "../testdata/greeter.proto", nil)
+	assert.NoError(t, err)
+	mp, err := newDynamicMessageProvider(mtd, []byte(`{"name":"{{ .RequestNumber }}"}`), 0, true, true)
+	assert.NoError(t, err)
+	cd := newCallData(mtd, "123", 1, true, true, nil)
+
+	msg, err := mp.GetStreamMessage(cd)
+	assert.Equal(t, ErrLastMessage, err)
+	assert.NotNil(t, msg)
+	_, err = mp.GetStreamMessage(cd)
+	assert.Equal(t, ErrEndStream, err)
+}
