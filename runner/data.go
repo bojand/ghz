@@ -427,6 +427,8 @@ func newDynamicMessageProvider(mtd *desc.MethodDescriptor, data []byte, streamCa
 
 			mp.arrayJSONData[i] = string(strd)
 		}
+	} else if streamCallCount == 0 {
+		mp.streamCallCount = 1
 	}
 
 	mp.arrayLen = uint(len(mp.arrayJSONData))
